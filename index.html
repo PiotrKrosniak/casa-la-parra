@@ -1,6 +1,64 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Casa La Parra · Explore the estate</title><script type="module" src="https://unpkg.com/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script><style>*{box-sizing:border-box}body{height:100dvh;display:flex;flex-direction:column;margin:0;background:#eeeae1;color:#28372b;font:16px system-ui,sans-serif}header{padding:24px 5vw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccd0c2}h1{margin:0;font:32px Georgia,serif}small{letter-spacing:.14em;text-transform:uppercase;font-size:10px}header a{color:inherit}main{position:relative;flex:1;min-height:0}model-viewer{width:100%;height:100%;min-height:0;background:radial-gradient(#f7f5ef,#d7dcce)}nav{position:absolute;top:20px;left:5vw;right:5vw;display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #bac2ad;border-radius:30px;background:#fffffff0;color:#28372b;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{background:#344e3a;color:white}footer{padding:20px 5vw;display:flex;justify-content:space-between;gap:25px;font-size:13px;color:#5b6659}#status{position:absolute;bottom:22px;left:5vw;background:#ffffffe0;padding:10px 16px;border-radius:8px}a{color:#36573e}@media(max-width:600px){header{padding:20px}h1{font-size:26px}header a{font-size:12px}footer{flex-direction:column}model-viewer{height:100%}}</style></head><body><header><div><small>Tous · Valencia</small><h1>Casa La Parra</h1></div><a href="assets/casa-la-parra.glb" download>Download 3D model ↗</a></header><main><model-viewer id="viewer" src="assets/casa-la-parra.glb" alt="Interactive 3D plan of Casa La Parra with house, orchard, event pavilion, garage and solar array" camera-controls camera-orbit="25deg 40deg 350m" camera-target="20m 0m 0m" min-camera-orbit="auto 5deg 4m" max-camera-orbit="auto 89deg 600m" environment-image="neutral" exposure="1" interaction-prompt="auto"></model-viewer><nav aria-label="Explore the estate"><button data-view="estate" aria-pressed="true">Whole estate</button><button data-view="house">Main house</button><button data-view="pavilion">Wedding pavilion</button><button data-view="orchard">Orchard walks</button><button data-view="energy">Garage & solar</button><button id="top">Top view</button></nav><div id="status" role="status">Loading the estate…</div></main><script>
-const viewer=document.querySelector('#viewer'),status=document.querySelector('#status');
-function site(x,y){let a=Math.PI/12,e=706385.95+(x-608)/3.6-706395.94,n=4343880.01-(y-112)/3.6-4343747.83;return `${e*Math.cos(a)-n*Math.sin(a)}m 1m ${-(e*Math.sin(a)+n*Math.cos(a))}m`}
-const views={estate:['20m 0m 0m','25deg 40deg 350m'],house:['8m 2m 0m','20deg 60deg 55m'],pavilion:[site(957,443),'25deg 55deg 42m'],orchard:[site(937,519),'10deg 25deg 170m'],energy:[site(688,191),'180deg 45deg 75m']};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{let v=views[b.dataset.view];viewer.cameraTarget=v[0];viewer.cameraOrbit=v[1];document.querySelectorAll('[data-view]').forEach(q=>q.setAttribute('aria-pressed',q===b));});document.querySelector('#top').onclick=()=>{const c=viewer.getCameraOrbit();viewer.cameraOrbit=`${c.theta}rad 0deg ${c.radius}m`};viewer.addEventListener('load',()=>{status.textContent='Ready to explore';setTimeout(()=>status.hidden=true,2500)});viewer.addEventListener('error',()=>{status.textContent='The 3D model could not load. Refresh to try again, or use the download link.'});
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>Casa La Parra · Estate tour in Tous, Valencia</title>
+  <link rel="icon" href="assets/casa.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="assets/viewer.js"></script>
+</head>
+<body>
+  <header>
+    <svg class="mark" viewBox="0 0 64 48" aria-hidden="true">
+      <path d="M2 42h60M6 42V23l12-5m-15 6 15-6v-5l16-9 17 9v29M15 14 34 3l20 11M18 42V18m0-4h33M27 42V30a7 7 0 0 1 14 0v12M30 42V30a4 4 0 0 1 8 0v12m-4-16v16M22 18h4v5h-4zM43 18h4v5h-4zM10 28h4v7h-4zM57 42V22m0-10c-3 6-5 19 0 22 5-3 3-16 0-22Z"/>
+    </svg>
+    <div class="brand"><h1>Casa La Parra</h1><span>Tous · Valencia</span></div>
+    <button id="guide" aria-label="Tour guide" title="Tour guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.2"/></svg><span>Tour guide</span></button>
+    <a id="download" href="assets/casa-la-parra.glb" download aria-label="Download 3D model" title="Download 3D model (GLB)">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Download model</span>
+    </a>
+  </header>
+  <main>
+    <canvas aria-label="3D estate. Drag to rotate, scroll to zoom, or use the controls." tabindex="0"></canvas>
+    <div id="status" role="status">Loading the house…</div>
+    <div class="tools" aria-label="Camera controls" role="group">
+      <div>
+        <button id="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+      </div>
+      <div>
+        <button id="top" title="Top view" aria-label="Top view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 9 10-6 10 6-10 6zM2 14l10 6 10-6"/></svg></button>
+        <button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.1 7M4 4v6h6"/></svg></button>
+      </div>
+      <button id="expand" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+    </div>
+    <div id="hint" hidden>Drag to orbit <b>·</b> Scroll to zoom</div>
+    <noscript>Enable JavaScript for the interactive model. You can also download the GLB above.</noscript>
+  </main>
+  <footer>
+    <div class="current" aria-live="polite">
+      <span id="counter">View 01 / 11</span>
+      <h2 id="title">Main house</h2>
+    </div>
+    <div class="arrows">
+      <button id="prev" title="Previous view" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+      <button id="next" title="Next view" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+    </div>
+    <nav aria-label="Estate views"></nav>
+  </footer>
+  <dialog>
+    <form method="dialog"><button aria-label="Close guide"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+    <span>Casa La Parra · Tous</span>
+    <h2>Explore the estate</h2>
+    <p>Start at the east entrance and look for the iron ring pulls and timber shutters. Follow the views through the patio and out to the pool, lodges and orchard.</p>
+    <ul>
+      <li>Drag to orbit. Right-drag or move two fingers to pan.</li>
+      <li>Scroll or pinch to zoom. Use the left and right arrow keys to change views.</li>
+      <li>Use the layers icon for a bird’s-eye view or the circular arrow to return to the original angle.</li>
+    </ul>
+    <p class="note">This is a design study for a rural guesthouse in Tous, Valencia. Finishes, building heights and terrain levels are provisional.</p>
+  </dialog>
+</body>
+</html>

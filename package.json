@@ -1,0 +1,13 @@
+{
+  "name": "casa-la-parra",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/viewer.js --minify --bundle --format=esm --outfile=assets/viewer.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}
